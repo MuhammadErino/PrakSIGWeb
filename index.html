@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WebGIS Kabupaten Semarang - Jelajahi Bumi Serasi</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="css/leaflet.css" />
+    <link rel="stylesheet" href="css/L.Control.Layers.Tree.css" />
+    <link rel="stylesheet" href="css/qgis2web.css" />
+    <link rel="stylesheet" href="css/fontawesome-all.min.css" />
+    <link rel="stylesheet" href="css/leaflet.photon.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-search@3.0.9/dist/leaflet-search.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet-compass@1.5.1/dist/leaflet-compass.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet" />
+
+    <style>
+      /* Memaksa halaman agar bisa di-scroll kembali */
+      html,
+      body {
+        overflow: visible !important;
+      }
+
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        scroll-behavior: smooth;
+        color: #2d3436;
+      }
+
+      .navbar {
+        background-color: rgba(255, 255, 255, 0.9) !important;
+        backdrop-filter: blur(15px);
+        border-bottom: 1px solid #eee;
+      }
+
+      /* Hero Section dengan Overlay Modern */
+      .hero-section {
+        height: 75vh;
+        background: linear-gradient(rgba(44, 62, 80, 0.7), rgba(0, 0, 0, 0.3));
+        background-size: cover;
+        background-position: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        text-align: center;
+        margin-top: 56px;
+      }
+
+      #map {
+        width: 100%;
+        height: 550px;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+      }
+
+      .card {
+        border: none;
+        border-radius: 15px;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      }
+
+      .card:hover {
+        transform: translateY(-12px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      .section-padding {
+        padding: 100px 0;
+      }
+
+      .badge-category {
+        font-size: 0.8rem;
+        padding: 5px 12px;
+        border-radius: 20px;
+      }
+
+      footer {
+        background-color: #1a1a1a;
+        color: #999;
+        padding: 40px 0;
+      }
+
+      /* Animasi transisi halus untuk fitur peta */
+      .about-img-small {
+        max-width: 300px;
+        height: auto;
+        display: block;
+        margin: 0 auto;
+      }
+    </style>
+  </head>
+
+  <body id="home">
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top shadow-sm">
+      <div class="container">
+        <a class="navbar-brand fw-bold text-primary" href="#">GEO<span class="text-dark">kab.SEMARANG</span></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item"><a class="nav-link fw-semibold" href="#home">Beranda</a></li>
+            <li class="nav-item"><a class="nav-link fw-semibold" href="#about">Tentang</a></li>
+            <li class="nav-item"><a class="nav-link fw-semibold" href="#galery">Galeri</a></li>
+            <li class="nav-item"><a class="nav-link fw-semibold" href="#webgis">Peta Interaktif</a></li>
+            <li class="nav-item"><a class="nav-link fw-semibold" href="portofolio.html" target="_blank">Portfolio</a></li>
+            <li class="nav-item"><a class="nav-link btn btn-primary text-white ms-lg-3 px-4" href="#contact">Kontak</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <header class="hero-section">
+      <div class="container">
+        <h1 class="display-2 fw-800 mb-3">Eksplorasi Bumi Serasi</h1>
+        <p class="lead fs-4">Sistem Informasi Geografis Tempat Penting & Analisis Kependudukan Kabupaten Semarang.</p>
+        <a href="#webgis" class="btn btn-light btn-lg px-5 py-3 mt-4 fw-bold shadow">Lihat Peta Sekarang</a>
+      </div>
+    </header>
+
+    <section id="about" class="section-padding">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-md-6">
+            <h6 class="text-primary fw-bold text-uppercase mb-2">Mengenal Wilayah</h6>
+            <h2 class="fw-bold mb-4 display-6">Navigasi Cerdas di Jantung Jawa Tengah</h2>
+            <p class="text-secondary mb-4">
+              Kabupaten Semarang adalah wilayah strategis yang mengelilingi pusat provinsi, berada tepat di jalur emas Semarang, Solo, dan Yogyakarta. Dengan udara sejuk pegunungan, wilayah ini menjadi rumah bagi jutaan warga dan aset vital
+              nasional.
+            </p>
+            <p class="text-secondary">
+              Website ini hadir memetakan titik-titik penting sekaligus memvisualisasikan data demografis yang dibagi menjadi kategori <strong>Rendah, Sedang, dan Tinggi</strong> untuk membantu memahami persebaran populasi secara akurat.
+            </p>
+          </div>
+          <div class="col-md-6 text-center">
+            <img src="bg_1.jpg" class="img-fluid rounded-4 shadow-lg about-img-small" alt="Visualisasi Data" />
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="galery" class="section-padding bg-light">
+      <div class="container">
+        <div class="text-center mb-5">
+          <h2 class="fw-bold display-6">Lensa Kabupaten Semarang</h2>
+          <p class="text-muted">Potret infrastruktur dan geliat aktivitas masyarakat Bumi Serasi.</p>
+        </div>
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0">
+              <img src="bg_4.jpg" class="card-img-top" alt="Galeri 1" style="height: 220px; object-fit: cover" />
+              <div class="card-body text-center">
+                <h5 class="fw-bold">Destinasi Wisata</h5>
+                <p class="card-text text-muted small">Jelajahi ragam pesona pariwisata strategis yang menjadi ikon kebanggaan wilayah.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0">
+              <img src="bg_3.jpg" class="card-img-top" alt="Galeri 2" style="height: 220px; object-fit: cover" />
+              <div class="card-body text-center">
+                <h5 class="fw-bold">Cagar Budaya</h5>
+                <p class="card-text text-muted small">Eksplorasi mahakarya peninggalan masa lampau dengan latar pemandangan pegunungan yang memesona.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0">
+              <img src="bg_2.jpg" class="card-img-top" alt="Galeri 3" style="height: 220px; object-fit: cover" />
+              <div class="card-body text-center">
+                <h5 class="fw-bold">Aksesibilitas Wilayah</h5>
+                <p class="card-text text-muted small">Dukungan jalur transportasi utama yang menghubungkan akses menuju Yogyakarta dan Solo.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="webgis" class="section-padding">
+      <div class="container">
+        <div class="row justify-content-center text-center mb-5">
+          <div class="col-lg-8">
+            <h2 class="fw-bold display-6">Peta Digital Interaktif</h2>
+            <p class="text-muted">Analisis data spasial titik penting dan klasifikasi penduduk Kabupaten Semarang secara real-time.</p>
+          </div>
+        </div>
+        <div id="map"></div>
+      </div>
+    </section>
+
+    <section id="contact" class="section-padding bg-light">
+      <div class="container">
+        <div class="row justify-content-center">
+          <div class="col-md-8">
+            <div class="card p-5 shadow">
+              <h2 class="text-center fw-bold mb-4">Butuh Informasi Lebih?</h2>
+              <p class="text-center text-muted mb-4">Kirimkan pertanyaan Anda mengenai data spasial wilayah kami.</p>
+              <form>
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label fw-semibold">Nama Lengkap</label>
+                    <input type="text" id="nama" class="form-control py-2" placeholder="Nama Anda" />
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label fw-semibold">Email</label>
+                    <input type="email" id="email" class="form-control py-2" placeholder="email@domain.com" />
+                  </div>
+                </div>
+                <div class="mb-4">
+                  <label class="form-label fw-semibold">Pesan Anda</label>
+                  <textarea id="pesan" class="form-control" rows="4" placeholder="Tuliskan pesan atau saran..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-3 fw-bold">Kirim Sekarang</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center">
+      <div class="container">
+        <p class="mb-2"><strong>WebGIS Kabupaten Semarang</strong> &copy; 2026</p>
+        <p class="small mb-0">Dikembangkan untuk keperluan akademik oleh Muhammad Erino Putra A</p>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/qgis2web_expressions.js"></script>
+    <script src="js/leaflet.js"></script>
+    <script src="js/L.Control.Layers.Tree.min.js"></script>
+    <script src="js/leaflet.rotatedMarker.js"></script>
+    <script src="js/leaflet.pattern.js"></script>
+    <script src="js/leaflet-hash.js"></script>
+    <script src="js/Autolinker.min.js"></script>
+    <script src="js/rbush.min.js"></script>
+    <script src="js/labelgun.min.js"></script>
+    <script src="js/labels.js"></script>
+    <script src="https://unpkg.com/leaflet-search@3.0.9/dist/leaflet-search.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet-compass@1.5.1/dist/leaflet-compass.min.js"></script>
+    <script src="js/leaflet.photon.js"></script>
+    <script src="data/KECKABSEMARANG_1.js"></script>
+    <script src="data/TEMPATPENTINGG_2.js"></script>
+
+    <script>
+      var map = L.map("map", {
+        zoomControl: false,
+        maxZoom: 28,
+        minZoom: 1,
+      }).setView([-7.14, 110.41], 11);
+
+      var hash = new L.Hash(map);
+      map.attributionControl.setPrefix(
+        '<a href="https://github.com/tomchadwin/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>',
+      );
+      var autolinker = new Autolinker({ truncate: { length: 30, location: "smart" } });
+
+      function removeEmptyRowsFromPopupContent(content, feature) {
+        var tempDiv = document.createElement("div");
+        tempDiv.innerHTML = content;
+        var rows = tempDiv.querySelectorAll("tr");
+        for (var i = 0; i < rows.length; i++) {
+          var td = rows[i].querySelector("td.visible-with-data");
+          var key = td ? td.id : "";
+          if (td && td.classList.contains("visible-with-data") && feature.properties[key] == null) {
+            rows[i].parentNode.removeChild(rows[i]);
+          }
+        }
+        return tempDiv.innerHTML;
+      }
+
+      function addClassToPopupIfMedia(content, popup) {
+        var tempDiv = document.createElement("div");
+        tempDiv.innerHTML = content;
+        var imgTd = tempDiv.querySelector("td img");
+        if (imgTd) {
+          var src = imgTd.getAttribute("src");
+          if (/\.(jpg|jpeg|png|gif|bmp|webp|avif)$/i.test(src)) {
+            popup._contentNode.classList.add("media");
+            setTimeout(function () {
+              popup.update();
+            }, 10);
+          }
+        }
+      }
+
+      var zoomControl = L.control.zoom({ position: "topleft" }).addTo(map);
+      var bounds_group = new L.featureGroup([]);
+
+      map.createPane("pane_OSMStandard_0");
+      map.getPane("pane_OSMStandard_0").style.zIndex = 400;
+      var layer_OSMStandard_0 = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        pane: "pane_OSMStandard_0",
+        opacity: 1.0,
+        attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>',
+        minZoom: 1,
+        maxZoom: 28,
+      });
+      map.addLayer(layer_OSMStandard_0);
+
+      function pop_KECKABSEMARANG_1(feature, layer) {
+        var popupContent =
+          '<table>\
+                    <tr><th scope="row">Kecamatan</th><td class="visible-with-data" id="NAMOBJ">' +
+          (feature.properties["NAMOBJ"] !== null ? autolinker.link(feature.properties["NAMOBJ"].toLocaleString()) : "") +
+          '</td></tr>\
+                    <tr><th scope="row">Jumlah Penduduk</th><td class="visible-with-data" id="JML_PDDK">' +
+          (feature.properties["JML_PDDK"] !== null ? autolinker.link(feature.properties["JML_PDDK"].toLocaleString()) : "") +
+          '</td></tr>\
+                    <tr><th scope="row">Kepadatan</th><td class="visible-with-data" id="kepadaatan">' +
+          (feature.properties["kepadaatan"] !== null ? autolinker.link(feature.properties["kepadaatan"].toLocaleString()) : "") +
+          "</td></tr>\
+                </table>";
+        var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+        layer.on({
+          mouseover: function (e) {
+            var layer = e.target;
+            layer.setStyle({
+              weight: 3,
+              color: "#666",
+              fillOpacity: 0.7,
+            });
+          },
+          mouseout: function (e) {
+            layer_KECKABSEMARANG_1.resetStyle(e.target);
+          },
+          click: function (e) {
+            map.fitBounds(e.target.getBounds());
+          },
+          popupopen: function (e) {
+            addClassToPopupIfMedia(content, e.popup);
+          },
+        });
+        layer.bindPopup(content, { maxHeight: 400 });
+      }
+
+      function style_KECKABSEMARANG_1_0(feature) {
+        if (feature.properties["kepadaatan"] >= 571.0 && feature.properties["kepadaatan"] <= 907.0) {
+          return { pane: "pane_KECKABSEMARANG_1", opacity: 1, color: "rgba(35,35,35,1.0)", weight: 1.0, fill: true, fillOpacity: 1, fillColor: "rgba(247,252,245,1.0)", interactive: true };
+        }
+        if (feature.properties["kepadaatan"] >= 907.0 && feature.properties["kepadaatan"] <= 1313.0) {
+          return { pane: "pane_KECKABSEMARANG_1", opacity: 1, color: "rgba(35,35,35,1.0)", weight: 1.0, fill: true, fillOpacity: 1, fillColor: "rgba(255,128,128,1.0)", interactive: true };
+        }
+        if (feature.properties["kepadaatan"] >= 1313.0 && feature.properties["kepadaatan"] <= 2365.0) {
+          return { pane: "pane_KECKABSEMARANG_1", opacity: 1, color: "rgba(35,35,35,1.0)", weight: 1.0, fill: true, fillOpacity: 1, fillColor: "rgba(255,0,0,1.0)", interactive: true };
+        }
+      }
+
+      map.createPane("pane_KECKABSEMARANG_1");
+      map.getPane("pane_KECKABSEMARANG_1").style.zIndex = 401;
+      var layer_KECKABSEMARANG_1 = new L.geoJson(json_KECKABSEMARANG_1, {
+        interactive: true,
+        pane: "pane_KECKABSEMARANG_1",
+        onEachFeature: pop_KECKABSEMARANG_1,
+        style: style_KECKABSEMARANG_1_0,
+      });
+      bounds_group.addLayer(layer_KECKABSEMARANG_1);
+      map.addLayer(layer_KECKABSEMARANG_1);
+
+      // Fungsi Highlight untuk Titik Penting (Marker)
+      function highlightPoint(e) {
+        var layer = e.target;
+        layer.setRadius(8.0); // Memperbesar titik saat dihover
+        layer.setStyle({
+          weight: 2,
+          color: "#ffffff",
+        });
+      }
+
+      function resetPointHighlight(e) {
+        layer_TEMPATPENTINGG_2.resetStyle(e.target);
+      }
+
+      function pop_TEMPATPENTINGG_2(feature, layer) {
+        var popupContent =
+          '<table>\
+                    <tr><th scope="row">Nama</th><td class="visible-with-data" id="NAMA">' +
+          (feature.properties["NAMA"] !== null ? autolinker.link(feature.properties["NAMA"].toLocaleString()) : "") +
+          '</td></tr>\
+                    <tr><th scope="row">Jenis</th><td class="visible-with-data" id="JENIS">' +
+          (feature.properties["JENIS"] !== null ? autolinker.link(feature.properties["JENIS"].toLocaleString()) : "") +
+          "</td></tr>\
+                </table>";
+        var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+        layer.on("popupopen", function (e) {
+          addClassToPopupIfMedia(content, e.popup);
+        });
+        layer.bindPopup(content, { maxHeight: 400 });
+
+        // Menambahkan listener animasi pada titik
+        layer.on({
+          mouseover: highlightPoint,
+          mouseout: resetPointHighlight,
+        });
+      }
+
+      function style_TEMPATPENTINGG_2_0(feature) {
+        switch (String(feature.properties["NAMA"])) {
+          case "KANTOR KECAMATAN":
+            return { pane: "pane_TEMPATPENTINGG_2", radius: 5.0, opacity: 1, color: "rgba(35,35,35,1.0)", weight: 1, fill: true, fillOpacity: 1, fillColor: "rgba(234,150,14,1.0)", interactive: true };
+          case "MASJID":
+            return { pane: "pane_TEMPATPENTINGG_2", radius: 5.0, opacity: 1, color: "rgba(35,35,35,1.0)", weight: 1, fill: true, fillOpacity: 1, fillColor: "rgba(130,210,112,1.0)", interactive: true };
+          case "RUMAH SAKIT":
+            return { pane: "pane_TEMPATPENTINGG_2", radius: 5.0, opacity: 1, color: "rgba(35,35,35,1.0)", weight: 1, fill: true, fillOpacity: 1, fillColor: "rgba(80,41,206,1.0)", interactive: true };
+          case "WISATA":
+            return { pane: "pane_TEMPATPENTINGG_2", radius: 5.0, opacity: 1, color: "rgba(35,35,35,1.0)", weight: 1, fill: true, fillOpacity: 1, fillColor: "rgba(240,101,182,1.0)", interactive: true };
+          default:
+            return { pane: "pane_TEMPATPENTINGG_2", radius: 5.0, opacity: 1, color: "rgba(35,35,35,1.0)", weight: 1, fill: true, fillOpacity: 1, fillColor: "rgba(38,227,234,1.0)", interactive: true };
+        }
+      }
+
+      map.createPane("pane_TEMPATPENTINGG_2");
+      map.getPane("pane_TEMPATPENTINGG_2").style.zIndex = 402;
+      var layer_TEMPATPENTINGG_2 = new L.geoJson(json_TEMPATPENTINGG_2, {
+        interactive: true,
+        pane: "pane_TEMPATPENTINGG_2",
+        onEachFeature: pop_TEMPATPENTINGG_2,
+        pointToLayer: function (feature, latlng) {
+          return L.circleMarker(latlng, style_TEMPATPENTINGG_2_0(feature));
+        },
+      });
+      bounds_group.addLayer(layer_TEMPATPENTINGG_2);
+      map.addLayer(layer_TEMPATPENTINGG_2);
+
+      var baseTree = [{ label: "OSM Standard", layer: layer_OSMStandard_0 }];
+
+      var overlaysTree = [
+        {
+          label:
+            'TEMPAT PENTINGG<br /><table><tr><td style="text-align: center;"><img src="legend/TEMPATPENTINGG_2_KANTORKECAMATAN0.png" /></td><td>KANTOR KECAMATAN</td></tr><tr><td style="text-align: center;"><img src="legend/TEMPATPENTINGG_2_MASJID1.png" /></td><td>MASJID</td></tr><tr><td style="text-align: center;"><img src="legend/TEMPATPENTINGG_2_RUMAHSAKIT2.png" /></td><td>RUMAH SAKIT</td></tr><tr><td style="text-align: center;"><img src="legend/TEMPATPENTINGG_2_WISATA3.png" /></td><td>WISATA</td></tr><tr><td style="text-align: center;"><img src="legend/TEMPATPENTINGG_2_4.png" /></td><td>Lainnya</td></tr></table>',
+          layer: layer_TEMPATPENTINGG_2,
+        },
+        {
+          label:
+            'KEC KAB SEMARANG<br /><table><tr><td style="text-align: center;"><img src="legend/KECKABSEMARANG_1_rendah0.png" /></td><td>rendah</td></tr><tr><td style="text-align: center;"><img src="legend/KECKABSEMARANG_1_sedang1.png" /></td><td>sedang</td></tr><tr><td style="text-align: center;"><img src="legend/KECKABSEMARANG_1_tinggi2.png" /></td><td>tinggi</td></tr></table>',
+          layer: layer_KECKABSEMARANG_1,
+        },
+      ];
+
+      var lay = L.control.layers.tree(baseTree, overlaysTree, { collapsed: false }).addTo(map);
+
+      // Fitur Skala Peta
+      L.control.scale({ position: "bottomleft", metric: true, imperial: false }).addTo(map);
+
+      // Fitur Arah Mata Angin (Compass)
+      var compass = new L.Control.Compass({ position: "topright", autoActive: true, showDigitAngle: true });
+      map.addControl(compass);
+
+      // Fitur Pencarian Kecamatan
+      var searchControl = new L.Control.Search({
+        layer: layer_KECKABSEMARANG_1,
+        propertyName: "NAMOBJ", // Mencari berdasarkan nama kecamatan
+        marker: false, // Tidak perlu marker tambahan karena sudah ada poligon
+        moveToLocation: function (latlng, title, map) {
+          // Fungsi ini memastikan peta zoom ke batas wilayah kecamatan yang dicari
+          map.fitBounds(latlng.layer.getBounds());
+        },
+      });
+
+      searchControl.on("search:locationfound", function (e) {
+        // Otomatis buka popup saat kecamatan ditemukan
+        e.layer.openPopup();
+      });
+
+      map.addControl(searchControl);
+
+      // Setup Tooltips for Districts
+      layer_KECKABSEMARANG_1.eachLayer(function (layer) {
+        layer.bindTooltip(layer.feature.properties["NAMOBJ"] !== null ? String("<div style=\"color: #323232; font-size: 10pt; font-family: 'Plus Jakarta Sans', sans-serif;\">" + layer.feature.properties["NAMOBJ"]) + "</div>" : "", {
+          permanent: true,
+          offset: [-0, -16],
+          className: "css_KECKABSEMARANG_1",
+        });
+      });
+
+      function setBounds() {
+        if (bounds_group.getLayers().length) {
+          map.fitBounds(bounds_group.getBounds());
+        }
+      }
+      setBounds();
+
+      document.addEventListener("DOMContentLoaded", function () {
+        function newLayersListHeight() {
+          var layersListElement = document.querySelector(".leaflet-control-layers-list");
+          if (layersListElement) {
+            var originalHeight = layersListElement.style.height || window.getComputedStyle(layersListElement).height;
+            var newHeight = parseFloat(originalHeight) - 50;
+            layersListElement.style.height = newHeight + "px";
+          }
+        }
+
+        var controlLayersElement = document.querySelector(".leaflet-control-layers");
+        var toggleLayerControl = document.querySelector(".leaflet-control-layers-toggle");
+
+        if (toggleLayerControl) {
+          toggleLayerControl.addEventListener("click", function () {
+            setTimeout(newLayersListHeight, 100);
+          });
+        }
+      });
+
+      // Logika validasi formulir kontak dari portofolio.html
+      document.querySelector("#contact form").addEventListener("submit", function (event) {
+        let nama = document.getElementById("nama").value;
+        let email = document.getElementById("email").value;
+        let pesan = document.getElementById("pesan").value;
+
+        if (nama === "" || email === "" || pesan === "") {
+          alert("Semua data wajib diisi!");
+          event.preventDefault();
+        } else {
+          alert("Halo " + nama + ", pesan terkirim. Semoga harimu menyenangkan!");
+        }
+      });
+    </script>
+  </body>
+</html>
